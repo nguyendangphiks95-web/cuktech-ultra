@@ -23,6 +23,8 @@ App cho Windows 10/11, theo dõi và điều khiển củ sạc CUKTECH 10 GaN C
 
 ## 🧩 Thanh taskbar
 - Tự hiện khi đang sạc, tự ẩn khi hết tải. Có thể ghim luôn hiện.
+- Tự ẩn khi xem video hoặc chơi game toàn màn hình.
+- Khi không ghim, chọn một trong ba kiểu: nổi trên app, không đè lên app, hoặc ẩn hoàn toàn.
 - Kéo để di chuyển; kéo đầu trái để đổi kích thước.
 - Nhấp đúp mở bảng điều khiển, chuột phải ẩn đến lần sạc sau.
 

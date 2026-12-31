@@ -15,7 +15,10 @@ from .pill import Pill
 log = logging.getLogger("cuktech.background")
 MIN_W = 0.5        # công suất tối thiểu được coi là đang sạc
 IDLE_HIDE = 10     # giây không tải thì ẩn thanh
-DEFAULTS = {"pin": False, "bx": None, "by": None, "ph": 44, "pw": 0, "names": {}}
+DEFAULTS = {"pin": False, "bx": None, "by": None, "ph": 44, "pw": 0, "names": {},
+            "mode": "top"}  # khi không ghim: top = nổi trên app, under = không đè app, hide = ẩn
+MODES = (("top", "Hiện khi sạc, nổi trên app"), ("under", "Hiện khi sạc, không đè lên app"),
+         ("hide", "Ẩn hoàn toàn (chỉ hiện khi ghim)"))
 
 
 def _read(path):
@@ -63,6 +66,13 @@ class BackgroundApp:
         self.mtime = 0
         self.opt = dict(DEFAULTS)
         self._reload()
+        if self.off_flag.exists():  # bản cũ: đã tắt "Hiện thanh khi sạc"
+            self._set_mode("hide")
+
+    def _set_mode(self, mode):
+        self.off_flag.unlink(missing_ok=True)
+        self.opt["mode"], self.dismissed = mode, False
+        self._save()
 
     def _reload(self):
         """Đọc lại cài đặt khi cửa sổ chính vừa đổi."""
@@ -128,7 +138,7 @@ class BackgroundApp:
                 charging = bool(last_load) and time.monotonic() - last_load < IDLE_HIDE
                 if not charging:
                     self.dismissed = False
-                auto = charging and not self.dismissed and not self.off_flag.exists()
+                auto = charging and not self.dismissed and self.opt["mode"] != "hide"
                 self.want = bool(self.opt["pin"] or auto)
             except Exception:  # noqa: BLE001
                 log.exception("Lỗi cập nhật thanh taskbar")
@@ -149,13 +159,6 @@ class BackgroundApp:
             self.icon.stop()
         self.stop.set()
 
-    def _toggle_mini(self, *_):
-        if self.off_flag.exists():
-            self.off_flag.unlink()
-            self.dismissed = False
-        else:
-            self.off_flag.touch()
-
     def _toggle_autostart(self, *_):
         self.manager.update_ui({"auto_start": not self.manager.ui.get("auto_start", False)})
 
@@ -166,7 +169,9 @@ class BackgroundApp:
         menu = pystray.Menu(
             item("Mở bảng điều khiển", lambda *_: self.open(), default=True),
             item("Ghim thanh (luôn hiện)", lambda *_: self.toggle_pin(), checked=lambda _: self.opt["pin"]),
-            item("Hiện thanh khi sạc", self._toggle_mini, checked=lambda _: not self.off_flag.exists()),
+            item("Khi không ghim", pystray.Menu(*[
+                item(text, lambda *_, m=mode: self._set_mode(m), radio=True,
+                     checked=lambda _, m=mode: self.opt["mode"] == m) for mode, text in MODES])),
             item("Đặt lại thanh về mặc định", lambda *_: self.reset()),
             item("Khởi động cùng Windows", self._toggle_autostart, enabled=not self.manager.demo,
                  checked=lambda _: bool(self.manager.ui.get("auto_start", False))),

@@ -72,6 +72,49 @@ class _BMI(ctypes.Structure):
                 ("rest", wt.DWORD * 6)]
 
 
+class _MONITOR(ctypes.Structure):
+    _fields_ = [("size", wt.DWORD), ("monitor", wt.RECT), ("work", wt.RECT), ("flags", wt.DWORD)]
+
+
+def hidden_by_app(pill, area=None):
+    """Ẩn thanh khi app toàn màn hình; nếu có area thì ẩn cả khi app đang dùng che vào vùng đó."""
+    u = ctypes.WinDLL("user32")
+    H = ctypes.c_void_p
+    u.GetForegroundWindow.restype = H
+    u.MonitorFromWindow.restype, u.MonitorFromWindow.argtypes = H, [H, wt.DWORD]
+    u.GetMonitorInfoW.argtypes = [H, H]
+    u.GetWindowRect.argtypes = [H, H]
+    u.GetClassNameW.argtypes = [H, wt.LPWSTR, ctypes.c_int]
+    u.GetWindowLongW.argtypes = [H, ctypes.c_int]
+    top = u.GetForegroundWindow()
+    if not top or top == pill:
+        return False
+    name = ctypes.create_unicode_buffer(64)
+    u.GetClassNameW(top, name, 64)
+    if name.value in ("Progman", "WorkerW", "Shell_TrayWnd"):  # màn hình nền, taskbar
+        return False
+    screen = u.MonitorFromWindow(top, 2)
+    if screen != u.MonitorFromWindow(pill, 2):
+        return False
+    info, r = _MONITOR(size=ctypes.sizeof(_MONITOR)), wt.RECT()
+    if not u.GetMonitorInfoW(screen, ctypes.byref(info)) or not u.GetWindowRect(top, ctypes.byref(r)):
+        return False
+    # bỏ qua bảng nổi của taskbar/Smooth (luôn trên cùng hoặc cửa sổ công cụ)
+    if area and not u.GetWindowLongW(top, -20) & (0x8 | 0x80):
+        seen = wt.RECT()  # phần nhìn thấy, không tính viền tàng hình của cửa sổ phóng to
+        dwm = ctypes.WinDLL("dwmapi")
+        dwm.DwmGetWindowAttribute.argtypes = [H, wt.DWORD, H, wt.DWORD]
+        if dwm.DwmGetWindowAttribute(top, 9, ctypes.byref(seen), ctypes.sizeof(seen)) != 0:
+            seen = r
+        left, up, right, down = area
+        if seen.left < right and seen.right > left and seen.top < down and seen.bottom > up:
+            return True
+    m = info.monitor
+    covers = r.left <= m.left and r.top <= m.top and r.right >= m.right and r.bottom >= m.bottom
+    # cửa sổ phóng to bình thường vẫn còn thanh tiêu đề (WS_CAPTION), không tính là toàn màn hình
+    return covers and u.GetWindowLongW(top, -16) & 0x00C00000 != 0x00C00000
+
+
 class Pill(threading.Thread):
     def __init__(self, app):
         super().__init__(daemon=True, name="pill")
@@ -190,7 +233,11 @@ class Pill(threading.Thread):
 
     def _frame(self, hwnd):
         u, g = self.u, self.g
-        if not self.app.bar_visible():
+        area = None
+        if self.app.opt["mode"] == "under" and not self.app.opt["pin"]:
+            (bx, by), (w, h) = self._corner(), self.size
+            area = (bx - w, by - h, bx, by)
+        if not self.app.bar_visible() or (not self.drag and not self.sizing and hidden_by_app(hwnd, area)):
             if self.visible:
                 u.ShowWindow(hwnd, 0)
                 self.visible = False
