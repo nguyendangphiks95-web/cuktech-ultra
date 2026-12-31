@@ -1,0 +1,53 @@
+/* Cửa sổ lớn: chỉ áp dụng khi mở với ?win=1 */
+html.win, html.win body { background:#17191b; }
+html.win .app { font-kerning:normal; text-rendering:optimizeLegibility; }
+html.win .app { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(330px,1fr); grid-template-rows:auto minmax(0,1fr); gap:12px; padding:14px; border:0; border-radius:0; background:#17191b; }
+html.win .top { grid-column:1 / -1; cursor:default; }
+html.win #pageDash { grid-column:1; grid-row:2; display:flex !important; flex-direction:column; gap:12px; min-height:0; overflow:auto; }
+html.win #pageSettings { grid-column:2; grid-row:2; display:flex !important; min-height:0; overflow:auto; }
+html.win #emptyView:not([hidden]) { grid-column:1; grid-row:2; z-index:2; background:#17191b; }
+html.win #tabs, html.win #dragGrip, html.win #btnPin, html.win #btnMin, html.win #btnQuit, html.win #ball, html.win #lookCard, html.win .bg-wall { display:none !important; }
+html.win .bigw { font-size:84px; }
+html.win #spark { height:110px; }
+html.win .ports { flex:1; min-height:260px; }
+html.win .port { font-size:15px; }
+@media (max-width:760px) { html.win .app { grid-template-columns:1fr; grid-template-rows:auto auto auto; overflow:auto; } html.win #pageDash, html.win #pageSettings { grid-column:1; grid-row:auto; overflow:visible; } }
+/* Chữ số rõ nét */
+.bigw, .bigw * { background:none !important; -webkit-text-fill-color:#fff !important; color:#fff !important; text-shadow:none !important; filter:none !important; opacity:1 !important; }
+.pmeta, .punit, .hint, #ports .proto { color:#c3ccd5 !important; opacity:1 !important; }
+#ports .pnum { opacity:1 !important; }
+#liveCard { flex:none; } #liveCard svg { display:block; width:100%; height:150px; }
+#liveCard .lg { display:flex; gap:14px; flex-wrap:wrap; margin-top:6px; }
+#modeCard p { margin:8px 0 0; line-height:1.45; } #modeCard .on { color:#2dd4ee; }
+html.win #spark { display:none; } html.win #liveCard svg { height:76px; } html.win .ports { min-height:230px; } html.win .bigw { font-size:64px !important; }
+/* Hoạt ảnh sạc trên ô cổng: viền sáng chạy quanh + dòng năng lượng bay lên */
+@property --a { syntax:'<angle>'; inherits:false; initial-value:0deg; }
+html.win .port { position:relative; overflow:hidden; isolation:isolate; }
+html.win .port[data-port="c1"] { --c:#2dd4ee; } html.win .port[data-port="c2"] { --c:#a78bfa; }
+html.win .port[data-port="c3"] { --c:#fbbf24; } html.win .port[data-port="a"] { --c:#4ade80; }
+html.win .port.on::before { content:""; position:absolute; inset:0; border-radius:inherit; padding:2px; pointer-events:none;
+  background:conic-gradient(from var(--a), transparent 55%, var(--c) 85%, #fff 97%, transparent);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor;
+  animation:portSpin 2.4s linear infinite; }
+html.win .port.on::after { content:""; position:absolute; left:0; right:0; top:0; bottom:-120px; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(circle, var(--c) 1.5px, transparent 3px) 0 0 / 70px 60px,
+    radial-gradient(circle, var(--c) 1px, transparent 2px) 35px 30px / 50px 40px;
+  -webkit-mask:linear-gradient(transparent 10%, #000);
+  opacity:.7; animation:portRise 4s linear infinite; }
+@keyframes portSpin { to { --a:360deg; } }
+@keyframes portRise { to { transform:translateY(-120px); } }
+/* Gập mục và chế độ thu gọn */
+html.win #pageSettings .card-head { cursor:pointer; }
+html.win #pageSettings .card-head h3::after { content:" ▾"; color:#9aa2a8; }
+html.win #pageSettings .card.fold .card-head h3::after { content:" ▸"; }
+html.win #pageSettings .card.fold > :not(.card-head) { display:none !important; }
+html.win #pageSettings .card { flex:none; }
+html.win #btnCompact { margin-left:auto; flex:none; }
+#modeCard summary { cursor:pointer; margin-top:10px; color:#9aa2a8; }
+html.win.compact .app { grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); gap:8px; padding:10px; overflow:hidden; }
+html.win.compact #pageSettings, html.win.compact #liveCard { display:none !important; }
+html.win.compact #pageDash { grid-column:1; grid-row:2; overflow:auto; gap:8px; }
+html.win.compact .bigw { font-size:44px !important; }
+html.win.compact .ring { transform:scale(.8); }
+html.win.compact .ports { min-height:200px; }
