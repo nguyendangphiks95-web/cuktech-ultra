@@ -31,7 +31,7 @@ App cho Windows 10/11, theo dõi và điều khiển củ sạc CUKTECH 10 GaN C
 
 ## ⚙️ Tiện ích
 - Đặt tên máy cho từng cổng (bạn tự nhập).
-- Giao diện thu gọn, gập/mở từng mục.
+- Giao diện thu gọn, Thiết bị và Chế độ sạc hiện riêng, còn lại chia thẻ Bảo vệ, Hiển thị, Hệ thống.
 - Tắt được thông báo ngoại tuyến.
 - Chạy ẩn ở khay hệ thống, khởi động cùng Windows.
 - Thêm củ sạc bằng cách quét mã QR với Mi Home.

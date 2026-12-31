@@ -54,3 +54,8 @@ html.win.compact .ports { min-height:200px; }
 html.win .top { flex-wrap:wrap; }
 html.win #btnLink { flex:none; }
 .autolink { display:flex; align-items:center; gap:5px; white-space:nowrap; font-size:12px; cursor:pointer; -webkit-app-region:no-drag; }
+/* Thẻ chức năng ở cột phải */
+html.win #pageSettings .card.offtab { display:none !important; }
+html.win #tabBar { display:flex; gap:4px; padding:4px; border-radius:99px; background:#101616; border:1px solid #ffffff1f; position:sticky; top:0; z-index:5; flex:none; }
+html.win #tabBar button { flex:1; border:0; border-radius:99px; padding:7px 4px; background:none; color:#9aa2a8; font-weight:600; cursor:pointer; white-space:nowrap; }
+html.win #tabBar button.active { background:#2dd4ee; color:#06222a; }

@@ -8,24 +8,47 @@
   // Cột trái: tổng công suất, 4 cổng, rồi mới tới biểu đồ
   $('#ports').after($('#liveCard'));
 
-  // Cột phải: xếp theo mức độ hay dùng
+  // Cột phải: Thiết bị và Chế độ sạc đứng riêng, phần còn lại chia theo thẻ
   const page = $('#pageSettings');
-  const main = ['#scenes', '#swGuard', '#swAutoStop'];
-  const rest = ['#screenChips', '#cfgH', '#infoModel', '#swAutoStart'];
-  const cardOf = s => $(s) && $(s).closest('.card');
-  const known = [...main, ...rest].map(cardOf).filter(Boolean);
-  const others = [...page.children].filter(c => !known.includes(c));
-  page.append(...known, ...others);
+  const cardOf = q => $(q) && $(q).closest('.card');
+  const pinned = ['#infoModel', '#scenes'].map(cardOf).filter(Boolean);
+  const tabs = [
+    ['safe', '🛡️ Bảo vệ', ['#swGuard', '#swAutoStop']],
+    ['view', '🖥️ Hiển thị', ['#cfgH', '#screenChips']],
+    ['system', '⚙️ Hệ thống', ['#swAutoStart']],
+  ];
+  const bar = document.createElement('div');
+  bar.id = 'tabBar';
+  const grouped = [];
+  tabs.forEach(([id, label, selectors]) => {
+    selectors.map(cardOf).filter(Boolean).forEach(card => { card.dataset.tab = id; grouped.push(card); });
+    const b = document.createElement('button');
+    b.dataset.id = id;
+    b.textContent = label;
+    b.onclick = () => show(id);
+    bar.append(b);
+  });
+  // mục chưa phân nhóm (cập nhật, mặc định…) vào Hệ thống
+  [...page.children].filter(c => c.classList.contains('card') && !pinned.includes(c) && !grouped.includes(c))
+    .forEach(card => { card.dataset.tab = 'system'; grouped.push(card); });
+  const tail = [...page.children].filter(c => !pinned.includes(c) && !grouped.includes(c));
+  page.append(...pinned, bar, ...grouped, ...tail);
+  function show(id) {
+    bar.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+    grouped.forEach(c => c.classList.toggle('offtab', c.dataset.tab !== id));
+    save('tab', id);
+  }
+  const last = load('tab', 'safe');
+  show(tabs.some(t => t[0] === last) ? last : 'safe');
 
-  // Bấm tiêu đề để gập/mở; nhớ lựa chọn cho lần sau
-  const folded = load('folded', {});
-  const open = main.map(cardOf);
+  // Bấm tiêu đề để gập/mở; mặc định mở, nhớ lựa chọn cho lần sau
+  const folded = load('folded2', {});
   page.querySelectorAll('.card').forEach(card => {
     const head = card.querySelector('.card-head');
     if (!head) return;
     const key = head.querySelector('h3').textContent;
-    card.classList.toggle('fold', folded[key] ?? !open.includes(card));
-    head.addEventListener('click', () => { folded[key] = card.classList.toggle('fold'); save('folded', folded); });
+    card.classList.toggle('fold', !!folded[key]);
+    head.addEventListener('click', () => { folded[key] = card.classList.toggle('fold'); save('folded2', folded); });
   });
 
   const btn = document.createElement('button');
