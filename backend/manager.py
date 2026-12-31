@@ -80,6 +80,7 @@ DEFAULT_UI = {
     "dock_ball": True,
     "ball_pos": None,
     "offline_notify": True,
+    "auto_connect": True,
 }
 UI_ENUMS = {"background": ("solid", "clear", "blur")}
 UI_BALL_DOCKS = ("", "left", "right", "top", "bottom")
@@ -387,6 +388,9 @@ class DeviceManager:
                 return
             self._started = True
         for d in list(self.devices):
+            if not self.ui.get("auto_connect", True):
+                self.paused.add(d["id"])  # chờ người dùng bấm Kết nối
+                continue
             try:
                 self.start_session(d["id"])
             except Exception as exc:  # noqa: BLE001

@@ -51,3 +51,6 @@ html.win.compact #pageDash { grid-column:1; grid-row:2; overflow:auto; gap:8px; 
 html.win.compact .bigw { font-size:44px !important; }
 html.win.compact .ring { transform:scale(.8); }
 html.win.compact .ports { min-height:200px; }
+html.win .top { flex-wrap:wrap; }
+html.win #btnLink { flex:none; }
+.autolink { display:flex; align-items:center; gap:5px; white-space:nowrap; font-size:12px; cursor:pointer; -webkit-app-region:no-drag; }

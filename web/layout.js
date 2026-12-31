@@ -42,6 +42,27 @@
   btn.onclick = () => { compact = !compact; save('compact', compact); apply(true); };
   apply(false);
 
+  // Kết nối / ngắt kết nối / tự kết nối
+  const link = $('#btnLink'), autoLink = $('#swAutoConnect');
+  const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body || {}) }).then(r => { if (!r.ok) throw new Error(); });
+  setInterval(() => {
+    const d = current();
+    link.hidden = !d;
+    if (d) link.textContent = d.paused || d.phase === 'stopped' ? 'Kết nối' : 'Ngắt kết nối';
+  }, 500);
+  link.onclick = async () => {
+    const d = current();
+    if (!d) return;
+    const off = d.paused || d.phase === 'stopped';
+    if (!off && d.guard && d.guard.enabled && !confirm('Ngắt kết nối? Chống quá áp và tự dừng sẽ ngừng hoạt động.')) return;
+    link.disabled = true;
+    await post(`/api/devices/${encodeURIComponent(d.id)}/${off ? 'connect' : 'disconnect'}`).catch(() => alert('Không thực hiện được'));
+    link.disabled = false;
+  };
+  fetch('/api/state').then(r => r.json()).then(s => { autoLink.checked = s.ui.auto_connect !== false; }).catch(() => {});
+  autoLink.onchange = () => post('/api/ui', { auto_connect: autoLink.checked }).catch(() => { autoLink.checked = !autoLink.checked; });
+
   // Chữ ký tác giả
   const sign = document.createElement('div');
   sign.textContent = '⚡ © 2026 NGUYỄN PHI';

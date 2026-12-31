@@ -11,6 +11,7 @@ App cho Windows 10/11, theo dõi và điều khiển củ sạc CUKTECH 10 GaN C
 - Thông tin firmware, địa chỉ Bluetooth, số lần rớt kết nối.
 
 ## 🔌 Điều khiển
+- Kết nối, ngắt kết nối củ sạc và bật/tắt tự kết nối ngay trên đầu cửa sổ.
 - Bật/tắt từng cổng, hẹn giờ tắt từ 15 đến 120 phút.
 - Chế độ sạc: AI thông minh, Hệ sinh thái, Một cổng, Cân bằng.
 - Màn hình củ sạc: thời gian tắt, ngôn ngữ, khoá hướng.
